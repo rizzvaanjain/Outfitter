@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Clothes Rail</title>
+<meta name="claude:search" content="A clean, minimal wardrobe app. Photograph clothes, swipe between Outfit, Closet and Saved, favourite outfits and add notes, and ask an AI what to buy and wear with what you own. Also a digital closet or outfit planner.">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--card:#f2f2f3;--ink:#1f1110;--mut:#77706f;--green:#17743f;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121011;--card:#211e1f;--ink:#f6f1ef;--mut:#a59d9c;--green:#1f8a4d;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#121011;--card:#211e1f;--ink:#f6f1ef;--mut:#a59d9c;--green:#1f8a4d;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 Urbanist,system-ui,sans-serif;display:flex;flex-direction:column}
+header{width:100%;max-width:520px;margin:auto;padding:16px 20px 4px}
+h1{font-size:30px;line-height:1.15;font-weight:500;margin:0;letter-spacing:-.5px}
+h1 span{color:var(--mut)}
+#pager{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;width:100%;max-width:560px;margin:auto}
+.pane{flex:0 0 100%;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;padding:12px 20px 170px}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:0;border-radius:30px;padding:11px 16px}
+button{font-weight:600;cursor:pointer;transition:transform .15s,background .2s,color .2s}
+button:active{transform:scale(.96)}
+input,textarea{width:100%;margin:5px 0}
+textarea{border-radius:18px}
+.dark{background:var(--ink);color:var(--bg)}
+.wide{width:100%;margin:5px 0;padding:14px}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(92%,340px);display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-radius:40px;padding:5px;box-shadow:0 8px 28px #0003}
+nav button{background:none;position:relative;z-index:1}
+#ind{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/3);background:var(--ink);border-radius:30px}
+nav button[aria-current=true]{color:var(--bg)}
+.big{display:block;margin:4px auto 0;width:min(100%,320px);padding:20px;font-size:22px;background:var(--green);color:#fff}
+.half{display:block;margin:10px auto 16px;width:230px;border:1.5px solid var(--mut);border-top:0;border-radius:0 0 30px 30px;background:none}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.chips button{flex:none;padding:8px 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin:12px 0}
+.card{background:var(--card);border-radius:22px;padding:6px;animation:in .25s both}
+.card img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:17px;display:block}
+.card.on{outline:2.5px solid var(--ink)}
+.card select,.card button.w{width:100%;margin-top:6px;padding:7px;background:var(--bg)}
+.outfit{margin:0 0 12px;padding:14px;width:100%;text-align:left;display:block}
+.thumbs{display:flex;gap:8px;overflow:hidden;margin:8px 0}
+.thumbs img{width:72px;height:92px;object-fit:cover;border-radius:14px}
+p{color:var(--mut)}
+.outfit p{margin:0;font-weight:400}
+#fab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:14px 20px;box-shadow:0 8px 24px #0004}
+dialog{color:var(--ink);background:var(--bg);border:0;border-radius:30px;width:min(94vw,520px);max-height:85%;padding:18px}
+dialog[open]{animation:in .25s}
+dialog::backdrop{background:#0008}
+#msg{position:fixed;left:16px;right:16px;bottom:150px;max-width:480px;margin:auto;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:18px;z-index:2}
+#msg:empty{display:none}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{max-width:430px;margin:0 auto}
+header{padding:18px 20px 2px}
+h1{font-size:24px;font-weight:600}
+.pane{padding:8px 20px 160px}
+.grid{grid-template-columns:1fr 1fr;gap:10px}
+.card{background:none;padding:0;border-radius:18px}
+.card img{background:var(--card);border-radius:18px}
+.outfit{background:none;border-radius:0;padding:12px 0;border-bottom:1px solid var(--card)}
+.chips{gap:2px}
+.chips button{background:none;color:var(--mut);padding:6px 11px}
+.chips button.dark{background:var(--card);color:var(--ink)}
+.big{width:100%;padding:17px;font-size:19px}
+.half{width:70%;margin-bottom:14px;font-weight:500}
+nav{background:var(--bg);border:1px solid var(--card);box-shadow:0 4px 18px #0001;width:min(86%,300px)}
+#fab{width:52px;height:52px;padding:0;font-size:22px;box-shadow:0 4px 14px #0003}
+dialog{width:100%;max-width:430px;margin:auto auto 0;border-radius:28px 28px 0 0;max-height:88%;padding:18px 20px calc(18px + env(safe-area-inset-bottom,0px))}
+#turn{display:none}
+@media(orientation:landscape) and (max-height:500px) and (min-width:560px){#turn{display:grid;place-items:center;position:fixed;inset:0;background:var(--bg);z-index:9}}
+
+:root{--glass:#ffffff8c;--edge:#fff;--rim:#0000001f;--accent:#e0364c}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--glass:#ffffff17;--edge:#ffffff55;--rim:#0008;--accent:#ff6b7d}}
+:root[data-theme=dark]{--glass:#ffffff17;--edge:#ffffff55;--rim:#0008;--accent:#ff6b7d}
+body{background:radial-gradient(circle at 10% 15%,#e0364c14,transparent 45%),radial-gradient(circle at 95% 75%,#5b7cff17,transparent 50%),var(--bg)}
+button,.chips button.dark,nav,#ind,select{background:linear-gradient(160deg,var(--glass),transparent 55%,var(--glass));border:1px solid var(--rim);box-shadow:inset 0 1.5px 1px var(--edge),inset 0 -1.5px 1px var(--edge),0 8px 20px #00000017;-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);color:var(--ink)}
+.chips{padding:4px 2px 14px}
+.chips button{background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.dark,#fab{color:var(--ink);font-weight:700}
+.big{background:linear-gradient(160deg,#35b36acc,#17743fe6 55%,#2a9d5ccc);color:#fff}
+.half{background:none;border-top:0;border-color:var(--rim);box-shadow:inset 0 -1.5px 1px var(--edge),0 8px 16px #00000012}
+nav{width:min(90%,330px);padding:5px}
+nav button{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:7px 0;font-size:11px;color:var(--mut)}
+nav button svg{display:block;width:22px;height:22px;margin:0 auto 2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=true]{color:var(--accent)}
+#ind{box-sizing:border-box;box-shadow:inset 0 0 10px var(--edge),0 4px 14px #00000026}
+body{background:radial-gradient(circle at 10% 12%,#80808038,transparent 42%),radial-gradient(circle at 95% 72%,#8080802e,transparent 48%),var(--bg)}
+button,.dark,.chips button.dark,.big,#fab,.card select,.card button.w,input,textarea,select,#msg{background:linear-gradient(160deg,var(--glass),transparent 55%,var(--glass));color:var(--ink);border:1px solid var(--rim);box-shadow:inset 0 1.5px 1px var(--edge),inset 0 -1.5px 1px var(--edge),0 8px 20px #00000017;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.chips button:not(.dark),nav button,button.outfit{background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+button.outfit{border-bottom-color:var(--rim)}
+.half{background:none;border-top:0;box-shadow:inset 0 -1.5px 1px var(--edge),0 8px 16px #00000012}
+nav button[aria-current=true]{color:var(--ink)}
+nav button:not([aria-current=true]){color:var(--mut)}
+dialog{background:linear-gradient(160deg,var(--glass),transparent),color-mix(in srgb,var(--bg) 72%,transparent);border:1px solid var(--edge);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+dialog::backdrop{background:#8884}
+</style></head><body>
+<div id="turn">Turn your phone upright.</div>
+<header><h1 id="title">Closet</h1></header>
+<main id="pager"><section class="pane"></section><section class="pane"></section><section class="pane"></section></main>
+<nav><span id="ind"></span><button><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 3 7l2 4 2-1v10h10V10l2 1 2-4-5-3c-1 3-7 3-8 0z"/></svg>Outfit</button><button><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Closet</button><button><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/></svg>Saved</button></nav>
+<button id="fab" aria-label="Shop and style">✦</button>
+<dialog id="dlg"></dialog>
+<div id="msg" role="status"></div>
+<script>
+const TYPES=['Top','Bottom','Dress','Layer','Shoes','Accessory'];
+let S={items:[],outfits:[]},db,pick=new Set(),ai=null,shop=null,busy=false,timer,filter='All';
+const $=id=>document.getElementById(id),pager=$('pager'),panes=pager.children,tabs=document.querySelectorAll('nav button'),dlg=$('dlg');
+function say(t){$('msg').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('msg').textContent='',5000)}
+function el(tag,props={},...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
+const btn=(t,f,c='')=>el('button',{textContent:t,onclick:f,className:c});
+const go=(n,smooth=true)=>pager.scrollTo({left:n*pager.clientWidth,behavior:smooth?'smooth':'auto'});
+function slide(){const p=pager.scrollLeft/pager.clientWidth;$('ind').style.transform=`translateX(${p*100}%)`;tabs.forEach((t,i)=>t.ariaCurrent=i==Math.round(p));$('title').textContent=tabs[Math.round(p)]?.textContent||'Closet'}
+tabs.forEach((t,i)=>t.onclick=()=>go(i));pager.onscroll=slide;
+function save(){try{const t=db.transaction('s','readwrite');t.objectStore('s').put(S,'all');t.onerror=t.onabort=()=>say('Could not save. Your phone may be low on space.')}catch(e){say('Saving is unavailable in this browser.')}}
+function load(){const done=()=>{draw();go(1,false);slide()};try{const r=indexedDB.open('rail',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>{db=r.result;const g=db.transaction('s').objectStore('s').get('all');g.onsuccess=()=>{if(g.result)S=g.result;done()}};r.onerror=done}catch(e){done()}}
+function colour(cv){const d=cv.getContext('2d').getImageData(cv.width*.35,cv.height*.35,cv.width*.3,cv.height*.3).data;let r=0,g=0,b=0,n=d.length/4;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}r/=n;g/=n;b/=n;
+const M=Math.max(r,g,b),m=Math.min(r,g,b),c=M-m;let h=0;if(c)h=M==r?((g-b)/c+6)%6:M==g?(b-r)/c+2:(r-g)/c+4;return{h:h*60,neutral:c<40||M<60}}
+function add(files){[...files].forEach(f=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,600/Math.max(im.width,im.height)),cv=el('canvas',{width:im.width*k,height:im.height*k});cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);S.items.push({id:Date.now()+Math.random(),type:'Top',img:cv.toDataURL('image/jpeg',.75),col:colour(cv)});URL.revokeObjectURL(u);save();draw();say('Added. Tap the photo to set its type.')};im.onerror=()=>say('That photo could not be read. Try a JPEG.');im.src=u})}
+function score(a,b){if(a.col.neutral||b.col.neutral)return 3;let d=Math.abs(a.col.h-b.col.h);d=Math.min(d,360-d);return d<35?2.5:d>150?2:d<70?1.5:0}
+const fits=(a,b)=>a.type!=b.type&&!(a.type=='Dress'&&/Top|Bottom/.test(b.type))&&!(b.type=='Dress'&&/Top|Bottom/.test(a.type));
+function match(x){const out=[x];TYPES.forEach(t=>{const i=S.items.filter(i=>i.type==t&&i!=x&&score(x,i)>0&&out.every(o=>fits(o,i))).sort((a,b)=>score(x,b)-score(x,a))[0];if(i)out.push(i)});pick=new Set(out.map(i=>i.id));draw();go(0);say(out.length>1?'Matched by colour. Tap pieces to change.':'Nothing matches yet. Add more types of clothing.')}
+const img=i=>el('img',{src:i.img,alt:i.type});
+const card=(i,...extra)=>el('div',{className:'card'},img(i),...extra);
+const thumbs=ids=>el('div',{className:'thumbs'},...S.items.filter(i=>ids.includes(i.id)).map(img));
+function newOutfit(name,ids){S.outfits.unshift({name:name||'Outfit '+(S.outfits.length+1),ids,worn:[],note:'',fav:false});save();draw()}
+function sheet(...kids){dlg.replaceChildren(btn('Close',()=>dlg.close()),...kids);if(!dlg.open)dlg.showModal()}
+function open(o){const note=el('textarea',{rows:4,value:o.note||'',placeholder:'Note: where you wore it, how it felt…',ariaLabel:'Note',onchange:()=>{o.note=note.value;save();draw()}});
+const heart=btn('',()=>{o.fav=!o.fav;label();save();draw()}),label=()=>heart.textContent=o.fav?'♥ Favourite':'♡ Add to favourites';label();
+const worn=el('p'),count=()=>worn.textContent=o.worn.length?`Worn ${o.worn.length}×, last on ${o.worn.at(-1)}`:'Not worn yet';count();
+const del=btn('Delete outfit',()=>{if(del.textContent=='Delete outfit')return del.textContent='Tap again to delete';S.outfits=S.outfits.filter(p=>p!=o);save();draw();dlg.close()});
+sheet(el('h2',{textContent:o.name}),el('div',{className:'grid'},...S.items.filter(i=>o.ids.includes(i.id)).map(i=>card(i))),heart,note,worn,btn('Wore it today',()=>{const d=new Date().toLocaleDateString();if(!o.worn.includes(d))o.worn.push(d);save();draw();count()}),' ',del)}
+function edit(i){const t=el('select',{ariaLabel:'Type',onchange:()=>{i.type=t.value;save();draw()}},...TYPES.map(x=>el('option',{textContent:x})));t.value=i.type;
+const rm=btn('Remove',()=>{if(rm.textContent=='Remove')return rm.textContent='Tap again to remove';S.items=S.items.filter(o=>o!=i);pick.delete(i.id);save();draw();dlg.close()},'wide');
+sheet(el('div',{className:'grid'},card(i)),t,btn('What goes with it?',()=>{dlg.close();match(i)},'dark wide'),rm)}
+async function ask(prompt){const list=S.items.slice(-30),cv=el('canvas',{width:1500,height:Math.ceil(list.length/6)*330}),x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.font='bold 26px sans-serif';
+for(let n=0;n<list.length;n++){const im=new Image();im.src=list[n].img;await im.decode();const px=n%6*250,py=(n/6|0)*330,k=Math.min(240/im.width,290/im.height);x.drawImage(im,px,py+35,im.width*k,im.height*k);x.fillStyle='#000';x.fillText('#'+(n+1)+' '+list[n].type,px+5,py+26)}
+const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.8));
+const out=await ai.json('The image shows my wardrobe; each piece is numbered. '+prompt+' Reply with only JSON.',{images:[blob]});
+return{out,ids:a=>(Array.isArray(a)?a:[]).map(n=>list[n-1]?.id).filter(Boolean)}}
+async function run(button,prompt,use){if(!ai)return say('AI is not available in this view.');if(S.items.length<2)return say('Add at least two pieces first.');if(busy)return;busy=true;button.disabled=true;say('Thinking…');
+try{const r=await ask(prompt);use(r.out,r.ids)}catch(e){say(e.code=='rate_limited'?'Too many requests. Wait a little and try again.':'The AI could not answer. Try again.')}busy=false;button.disabled=false}
+function showShop(){const go_=btn(shop?'Refresh ideas':'Get ideas',()=>run(go_,'Suggest 3 things I should buy that would work with what I own, and 3 outfits using only what I own. Format: {"buy":[{"item":"","why":"one sentence","pairs":[numbers]}],"outfits":[{"name":"","pieces":[numbers]}]}',(o,ids)=>{shop={buy:(o.buy||[]).map(b=>({...b,ids:ids(b.pairs)})),outfits:(o.outfits||[]).map(f=>({name:String(f.name),ids:ids(f.pieces)})).filter(f=>f.ids.length)};$('msg').textContent='';if(dlg.open)showShop()}),'dark wide');
+const kids=[el('h2',{textContent:'Shop & style'}),el('p',{textContent:ai?'AI looks at your 30 newest pieces. It uses your Claude usage.':'AI is not available in this view.'}),go_,el('p',{id:'wait',textContent:busy?'Working on it…':''})];
+if(shop){kids.push(el('h3',{textContent:'Worth buying'}),...shop.buy.map(b=>el('div',{className:'card outfit'},el('strong',{textContent:String(b.item)}),el('p',{textContent:String(b.why)}),thumbs(b.ids))),el('h3',{textContent:'Wear what you have'}),...shop.outfits.map(f=>{const s=btn('Save outfit',()=>{newOutfit(f.name,f.ids);s.textContent='Saved';s.disabled=true});return el('div',{className:'card outfit'},el('strong',{textContent:f.name}),thumbs(f.ids),s)}))}
+sheet(...kids);go_.onclick=((f)=>()=>{const w=$('wait');w.textContent='Working on it…';f().finally(()=>$('wait').textContent=$('msg').textContent)})(go_.onclick)}
+function draw(){const[outfit,closet,saved]=panes;
+const want=el('input',{placeholder:'Occasion, e.g. office party',value:$('want')?.value||'',id:'want'}),name=el('input',{placeholder:'Outfit name',value:$('name')?.value||'',id:'name'});
+const style=btn('Style me with AI',()=>run(style,`Build one outfit for: ${want.value||'an everyday look'}. Format: {"pieces":[numbers],"why":"two short sentences"}`,(o,ids)=>{const c=ids(o.pieces);if(!c.length)return say('No outfit came back. Try again.');pick=new Set(c);draw();say(String(o.why))}),'dark wide');
+outfit.replaceChildren(want,style,name,btn('Save outfit',()=>{if(!pick.size)return say('Tap some pieces first.');newOutfit($('name').value.trim(),[...pick]);pick=new Set();$('name').value='';draw();go(2);say('Outfit saved.')},'wide'),el('p',{textContent:S.items.length?'Tap pieces to build a fit.':'Add clothes in the Closet first.'}),el('div',{className:'grid'},...S.items.map(i=>{const c=card(i);c.className='card'+(pick.has(i.id)?' on':'');c.onclick=()=>{pick.has(i.id)?pick.delete(i.id):pick.add(i.id);c.classList.toggle('on')};return c})));
+const file=(label,cam)=>{const i=el('input',{type:'file',accept:'image/*',hidden:true,multiple:!cam,onchange:()=>add(i.files)});if(cam)i.setAttribute('capture','environment');const b=btn(label,()=>i.click(),cam?'big':'half');return[b,i]};
+closet.replaceChildren(...file('Take photo',true),...file('Choose from gallery'),el('div',{className:'chips'},...['All',...TYPES].map(t=>btn(t,()=>{filter=t;draw()},t==filter?'dark':''))),el('div',{className:'grid'},...S.items.filter(i=>filter=='All'||i.type==filter).map(i=>{const c=card(i);c.onclick=()=>edit(i);return c})));
+saved.replaceChildren(...(S.outfits.length?[...S.outfits].sort((a,b)=>!!b.fav-!!a.fav).map(o=>{const c=el('button',{className:'card outfit',onclick:()=>open(o)},el('strong',{textContent:(o.fav?'♥ ':'')+o.name}),thumbs(o.ids),el('p',{textContent:o.note||'Tap to add a note'}));return c}):[el('p',{textContent:'No saved outfits yet. Build one in the Outfit column.'})]))}
+$('fab').onclick=showShop;
+addEventListener('resize',slide);
+load();
+window.claude?.use('sample').then(async s=>{if(s&&(await s.limits()).images)ai=s});
+</script></body></html>
